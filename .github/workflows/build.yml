@@ -17,8 +17,9 @@ jobs:
 
       - name: Download toolchain
         run: |
-          curl -L -O https://redirect.armbian.com/_toolchain/gcc-linaro-arm-none-eabi-4.8-2014.04_linux.tar.xz
-          tar xvf ./gcc-linaro-arm-none-eabi-4.8-2014.04_linux.tar.xz
+          curl --fail --location --retry 3 --proto "=https" --proto-redir "=https" -O https://dl.armbian.com/_toolchain/gcc-linaro-arm-none-eabi-4.8-2014.04_linux.tar.xz
+          echo "98b99b7fa2eb268d158639db2a9b8bcb4361e94087bd2ce29f26199bd09cf459  gcc-linaro-arm-none-eabi-4.8-2014.04_linux.tar.xz" | sha256sum --check
+          tar xf ./gcc-linaro-arm-none-eabi-4.8-2014.04_linux.tar.xz
 
       - name: Build
         run: |
@@ -30,8 +31,9 @@ jobs:
 
       - name: Download AmlImg
         run: |
-          ver="v0.3.0"
-          curl -L -o ./AmlImg https://github.com/hzyitc/AmlImg/releases/download/$ver/AmlImg_${ver}_linux_amd64
+          ver="v0.3.1"
+          curl --fail --location --retry 3 --proto "=https" --proto-redir "=https" -o ./AmlImg https://github.com/hzyitc/AmlImg/releases/download/$ver/AmlImg_${ver}_linux_amd64
+          echo "b4c72e35b3ff45fb76c6ed2fd7b4b9235a73cd8558b2b432af3efd5aac78f622  AmlImg" | sha256sum --check
           chmod +x ./AmlImg
 
       - name: Generate resource
