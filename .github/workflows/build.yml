@@ -8,12 +8,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install dependencies
         run: |
           sudo apt update
-          sudo apt install make imagemagick ttf-dejavu
+          sudo apt install -y make imagemagick fonts-dejavu-core
 
       - name: Download toolchain
         run: |
@@ -105,7 +105,7 @@ jobs:
           ./AmlImg pack build/eMMC.burn.img pack/
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           path: |
             build/*.bin
@@ -113,14 +113,12 @@ jobs:
             build/eMMC.burn.img
 
       - name: Release
-        run: |
-          time="${{ github.event.head_commit.timestamp }}"
-          sha="${GITHUB_SHA:0:8}"
-          tag="build-$(date +'%Y%m%d-%H%M' -d "$time")"
-          message="Auto-Build $(date +'%Y-%m-%d %H:%M' -d "$time")"
-          hub release create  -t "$GITHUB_SHA" "$tag" -m "$message" \
-            $(for a in build/*.bin; do echo -a $a; done) \
-            -a build/resource.img \
-            -a build/eMMC.burn.img
+        if: github.ref == 'refs/heads/onecloud'
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+          COMMIT_TIME: ${{ github.event.head_commit.timestamp }}
+        run: |
+          tag="build-$(date +'%Y%m%d-%H%M' -d "$COMMIT_TIME")"
+          message="Auto-Build $(date +'%Y-%m-%d %H:%M' -d "$COMMIT_TIME")"
+          gh release create "$tag" --target "$GITHUB_SHA" --title "$message" --notes "$message" \
+            build/*.bin build/resource.img build/eMMC.burn.img
